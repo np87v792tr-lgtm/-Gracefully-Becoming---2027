@@ -1,0 +1,121 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Becoming">
+<title>Gracefully Becoming — 2027</title>
+<link href="https://fonts.googleapis.com/css2?family=Caveat&family=Cormorant+Garamond:ital@1&family=DM+Sans:wght@400;600&family=Playfair+Display&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#FFF9F5;--card:#F6E4E8;--line:#D9C3A3;--rose:#B77E88;--text:#63463c;--head:#382923}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:16px/1.55 "DM Sans",system-ui,sans-serif;padding:env(safe-area-inset-top) 0 calc(5rem + env(safe-area-inset-bottom))}
+main{max-width:44rem;margin:auto;padding:1rem}
+h1,h2{font-family:"Playfair Display",Georgia,serif;color:var(--head);font-weight:400;line-height:1.15}h1{font-size:2.4rem;margin:.5rem 0}h2{font-size:1.3rem;margin:0 0 .6rem}
+.quote{font:italic 1.4rem/1.4 "Cormorant Garamond",Georgia,serif;white-space:pre-line}.cover{text-align:center;padding:1.5rem 0;border-block:1px solid var(--line)}.cover h1{font-size:clamp(2.4rem,12vw,4.5rem)}.hand{font:1.5rem/1.3 Caveat,cursive;color:#8C4356}
+section{background:#fff;border:1px solid var(--card);border-radius:14px;padding:1rem;margin:1rem 0;box-shadow:0 6px 18px #3829230d}
+input,textarea,select,button,.btn{font:16px "DM Sans",system-ui,sans-serif;color:var(--head);border:1px solid var(--rose);border-radius:9px;padding:.55rem;background:#fff;max-width:100%;min-height:44px}
+textarea{width:100%;min-height:6rem}button,.btn{background:var(--card);display:inline-block;cursor:pointer}
+input[type=checkbox]{width:1.4rem;min-height:1.4rem;accent-color:#8C4356}
+.row{display:flex;gap:.4rem;flex-wrap:wrap;align-items:center;margin:.5rem 0}.row .grow{flex:1;min-width:9rem}
+progress{width:100%;accent-color:#8C4356}img{width:100%;border-radius:8px;display:block}
+.pics{display:grid;grid-template-columns:repeat(auto-fill,minmax(9rem,1fr));gap:.8rem}.pics figure{margin:0;background:var(--card);padding:.4rem;border-radius:10px}.pics input{width:100%}
+.menu a{display:block;padding:.9rem;margin:.5rem 0;background:var(--card);border-radius:12px;color:var(--head);text-decoration:none}
+nav{position:fixed;bottom:0;left:0;right:0;display:flex;justify-content:space-around;background:var(--card);padding:.8rem .5rem calc(.8rem + env(safe-area-inset-bottom))}nav a{color:var(--head);font-weight:600;text-decoration:none}
+.cal{display:grid;grid-template-columns:repeat(7,1fr);text-align:center;gap:3px}.cal i{font-style:normal;padding:.35rem 0;border-radius:8px}.cal .on{background:var(--line);font-weight:700}
+#warn{color:#8C4356;font-weight:700}.file{position:absolute;opacity:0;width:1px}
+</style></head><body><main><p id="warn" role="status"></p><div id="app">Opening your journal…</div></main>
+<nav><a href="#home">Home</a><a href="#menu">Menu</a><a href="#month-0">Months</a><a href="#backup">Backup</a></nav>
+<script>
+const MONTHS='January February March April May June July August September October November December'.split(' ');
+// block: kind:key:title   t=text l=checklist g=goals m=money p=photos
+const P={
+vision:['My Vision Board','The woman I am becoming.','p::My pictures|t::Dreams and aspirations|t::Personal growth|t::Education and career|t::Faith|t::Business|t::Financial goals|t::Health and wellbeing|t::Relationships and experiences'],
+faith:['Rooted in Him','Growing with God, one day at a time.','g::Spiritual goals|t::Prayer journal|t::Bible study notes|l::Favourite verses|t::Gratitude journal|l::Prayer requests (tick when answered)|t::How my faith is growing'],
+study:['The Study Edit','Physician Assistantship.','g::Academic goals|t::Courses and lectures|t::Study timetable|l::Assignments|l::Exam preparation|g::Study progress|l::Important dates|t::Achievements and lessons'],
+business:['The Bloom Board','Aura & Bloom by Dita. Small beginnings deserve beautiful things.','g::Business goals|m::Sales, income and expenses|g::Savings and reinvestment|l::Stock and inventory|l::Customer orders|l::Content plan|t::Marketing ideas|t::Monthly business reflection'],
+money:['Pretty Little Finances','Building security with grace.','m::Income and expenses|t::Monthly budget|g::Savings and emergency fund|l::Financial milestones|t::Spending reflections'],
+health:['Taking Care of Her','Care without pressure.','g::Wellbeing goals|l::Self-care routines and habits|t::Rest and relaxation|t::Healthy intentions|t::Monthly reflection'],
+cup:['My Cup Matters Too','I am allowed to take care of myself with the same tenderness I give to others.','l::Things that bring me joy|l::Things to stop neglecting|t::My boundaries|l::Things to experience|t::Self-love reminders|t::Check-in: how am I, really?'],
+us:['You, Me & Everything Ahead','The ordinary days. The difficult conversations. The laughter. The growth. The prayers. The memories we haven’t made yet. May we keep choosing kindness, honesty and each other, without losing ourselves.','l::Important dates|t::Memories|t::Grateful for|l::Experiences to share|t::Relationship reflections|t::Our story|l::Date ideas, including free ones|t::Appreciation notes|t::Communication and check-ins|t::My own growth and our shared dreams|l::Birthday plans'],
+heavy:['Come Here When Life Feels Heavy','You don’t have to be strong here. You don’t have to have everything figured out. Sit down. Breathe. Pray if you can. Rest if you need to. You are still becoming, even here.','l::People I can message or call|t::Grounding: five things I see, four I feel, three I hear|t::My prayer|t::What is weighing on my heart|t::My favourite verses|t::Encouraging words|l::Reasons to keep going|t::Gratitude|t::How far I have come'],
+memories:['Life Lately','Little everyday joys.','p::My photographs, by month'],
+glow:['The Glow Edit','Care, not correction.','l::Skincare and grooming routine|t::Products and beauty notes'],
+family:['The People I Call Home','Family and friendships.','l::Birthdays and plans|t::Memories and love notes'],
+wardrobe:['The Wardrobe Diaries','Personal style.','l::Wishlist|t::Outfit ideas|p::My outfits'],
+sewing:['Made by Me','Handmade joy.','l::Sewing projects|t::Patterns and measurements|p::My creations'],
+creator:['The Creator Diaries','Create because you enjoy it.','l::TikTok and modelling ideas|t::Notes'],
+reading:['Between the Pages','Room for a good story.','l::Reading list|t::Favourite thoughts'],
+dating:['Dating Myself','Enjoy your own company.','l::Solo dates|t::How it felt'],
+beyond:['Beyond My Little World','Exploring Ghana.','l::Places and adventures|p::My adventures'],
+taste:['A Little Taste of Life','Try something new.','l::Food and experiences to try|t::Favourites'],
+celebrate:['The Little Things Worth Celebrating','Small wins count.','l::Special occasions|t::Little wins'],
+road25:['The Road to 25','December 13, 2027.','m::Birthday budget and spending|l::Outfit, hair, makeup and nails|m::China shopping and shipping (edit estimates)|l::Celebration, photoshoot, friends and activities|t::Birthday prayer|t::Letter to my future self|p::Birthday memories'],
+year:['A Year of Becoming','The woman I became.','t::How I grew|t::What I achieved|t::What challenged me|t::What I learned|t::Moments to remember|t::Prayers answered|t::What I am proud of|t::The woman I became']};
+let S={},db,timer;const $=id=>document.getElementById(id),app=$('app');
+const warn=m=>$('warn').textContent=m;
+const store=()=>db.transaction('s','readwrite').objectStore('s');
+function save(){if(!db)return warn('Not saving: storage is unavailable. Do not use private browsing.');const q=store().put(S,'all');q.transaction.oncomplete=()=>warn('');q.transaction.onerror=q.transaction.onabort=()=>warn('Could not save. Your phone may be low on space.')}
+function h(tag,a,...k){const e=document.createElement(tag);for(const x in a||{}){if(x.startsWith('on')||['value','checked','className','type','max'].includes(x))e[x]=a[x];else e.setAttribute(x,a[x])}e.append(...k.filter(x=>x!=null));return e}
+const inp=(o,k,label,type='text',after)=>h('input',{type,className:'grow',value:o[k]??'',placeholder:label,'aria-label':label,oninput:e=>{o[k]=e.target.value;save()},onchange:()=>after&&after()});
+const btn=(t,f)=>h('button',{type:'button',onclick:f},t);
+const change=()=>{save();render()};
+const del=(a,i)=>btn('✕',()=>{if(confirm('Delete this?')){a.splice(i,1);change()}});
+const list=k=>S[k]||(S[k]=[]);
+const today=()=>{const d=new Date;return new Date(d-d.getTimezoneOffset()*6e4).toISOString().slice(0,10)};
+function photos(key){const a=list(key);const f=h('input',{type:'file',accept:'image/*',className:'file',onchange:e=>{const file=e.target.files[0];if(!file)return;const r=new FileReader;r.onload=()=>{const im=new Image;im.onload=()=>{const s=Math.min(1,1000/Math.max(im.width,im.height)),c=h('canvas');c.width=im.width*s;c.height=im.height*s;c.getContext('2d').drawImage(im,0,0,c.width,c.height);a.push({src:c.toDataURL('image/jpeg',.8),date:today(),cap:''});change()};im.onerror=()=>warn('That photo could not be opened.');im.src=r.result};r.readAsDataURL(file)}});
+const order=a.map((p,i)=>[p,i]).sort((x,y)=>x[0].date.localeCompare(y[0].date));let last;const g=h('div',{className:'pics'});
+for(const [p,i] of order){const m=p.date?MONTHS[+p.date.slice(5,7)-1]+' '+p.date.slice(0,4):'Undated';if(key.startsWith('memories')&&m!==last){g.append(h('h2',{style:'grid-column:1/-1'},m));last=m}g.append(h('figure',null,h('img',{src:p.src,alt:p.cap||'My photo'}),inp(p,'cap','Caption'),inp(p,'date','Date','date',render),del(a,i)))}
+return h('div',null,a.length?g:h('p',{className:'hand'},'A moment of mine belongs here.'),h('label',{className:'btn'},'🎀 Add my photo',f))}
+function block(kind,key,title){const s=h('section',null,h('h2',null,title));
+if(kind==='t')s.append(h('textarea',{value:S[key]||'','aria-label':title,placeholder:'Write here…',oninput:e=>{S[key]=e.target.value;save()}}));
+else if(kind==='p')s.append(photos(key));
+else{const a=list(key);let total=0,out=0;
+a.forEach((x,i)=>{const r=h('div',{className:'row'});
+if(kind==='l')r.append(h('input',{type:'checkbox','aria-label':'Done',checked:x.done,onchange:e=>{x.done=e.target.checked;change()}}),inp(x,'t','Item'),inp(x,'d','Date','date'));
+if(kind==='g'){const b=h('progress',{max:100,value:x.p||0});r.append(inp(x,'t','Goal'),h('input',{type:'range',value:x.p||0,'aria-label':'Progress',oninput:e=>{x.p=+e.target.value;b.value=x.p;save()}}),b)}
+if(kind==='m'){x.type==='Expense'?out+=+x.n||0:total+=+x.n||0;const sel=h('select',{'aria-label':'Type',onchange:e=>{x.type=e.target.value;change()}},h('option',null,'Income'),h('option',null,'Expense'));sel.value=x.type;r.append(sel,inp(x,'t','What for'),inp(x,'n','GH₵','number',render),inp(x,'d','Date','date'))}
+r.append(del(a,i));s.append(r)});
+if(kind==='l'&&a.length){const n=a.filter(x=>x.done).length;s.append(h('small',null,n+' of '+a.length+' done'),h('progress',{max:a.length,value:n}))}
+if(kind==='m')s.append(h('p',null,'Income GH₵'+total.toFixed(2)+', expenses GH₵'+out.toFixed(2)+', left GH₵'+(total-out).toFixed(2)));
+s.append(btn('+ Add',()=>{a.push({t:'',type:'Income',d:today()});change()}))}
+return s}
+const blocks=(spec,pre)=>spec.split('|').map(b=>{const [k,,t]=b.split(':');return block(k,pre+':'+t,t)});
+function month(m){const first=(new Date(2027,m,1).getDay()+6)%7,days=new Date(2027,m+1,0).getDate(),key='month'+m,now=today();
+const cal=h('div',{className:'cal'},...'MTWTFSS'.split('').map(d=>h('b',null,d)),...Array(first).fill().map(()=>h('i')),...Array.from({length:days},(_,i)=>h('i',{className:now==='2027-'+String(m+1).padStart(2,'0')+'-'+String(i+1).padStart(2,'0')?'on':''},String(i+1))));
+const habits=list(key+':habits');const hs=h('section',null,h('h2',null,'Habit tracker'));
+habits.forEach((x,i)=>{x.days||(x.days={});hs.append(h('div',{className:'row'},inp(x,'t','Habit'),del(habits,i)),h('div',{className:'cal'},...Array.from({length:days},(_,d)=>h('button',{type:'button','aria-pressed':!!x.days[d],style:'padding:0;min-width:0'+(x.days[d]?';background:#8C4356;color:#fff':''),onclick:e=>{x.days[d]=!x.days[d];const b=e.target;b.setAttribute('aria-pressed',x.days[d]);b.style.background=x.days[d]?'#8C4356':'';b.style.color=x.days[d]?'#fff':'';save()}},String(d+1)))))});
+hs.append(btn('+ Add habit',()=>{habits.push({t:''});change()}));
+const pick=h('select',{'aria-label':'Choose month',onchange:e=>location.hash='month-'+e.target.value},...MONTHS.map((n,i)=>h('option',{value:i},n)));pick.value=m;
+return [h('h1',null,MONTHS[m]+' 2027'),pick,h('section',null,cal),hs,...blocks('t::Intentions|l::Top priorities|g::Goals|l::Important dates|t::Wins and achievements|t::Challenges and lessons|t::Grateful for|t::To improve next month',key)]}
+function home(){const n=new Date,hr=n.getHours(),day=today();
+const until=(m,d)=>{const t=Date.UTC(n.getFullYear(),n.getMonth(),n.getDate());let y=2027,x=Date.UTC(y,m,d);if(x<t){y=Math.max(n.getFullYear(),2028);x=Date.UTC(y,m,d);if(x<t)x=Date.UTC(y+1,m,d)}return Math.round((x-t)/864e5)};
+const tasks=[],goals=k=>list(k).map(x=>(x.t||'Goal')+': '+(x.p||0)+'%');
+for(const k in S)if(Array.isArray(S[k]))for(const x of S[k])if(x.t&&x.d&&!x.done&&!x.type&&x.d>=day)tasks.push([x.d,x.t]);
+const sum=k=>list(k).reduce((a,x)=>a+(x.type==='Expense'?-1:1)*(+x.n||0),0).toFixed(2);
+const card=(t,...v)=>h('section',null,h('h2',null,t),...v.map(x=>typeof x==='string'?h('p',null,x):x));
+const link=(r,t)=>h('p',null,h('a',{href:'#'+r},t));
+const joys=['Take a slow walk','Read a few pages','Play a favourite song and dance','Message someone you love','Make your favourite drink','Sit in the sunlight'];
+return [h('div',{className:'cover'},h('p',null,'The 2027 Edition'),h('h1',null,'Gracefully Becoming'),h('p',{className:'quote'},'A beautiful life, built one day at a time.\nFaith. Growth. Love. Becoming.'),h('p',{className:'hand'},'Dear woman I’m becoming, may this year bring you closer to God, closer to yourself and closer to the life you’ve always dreamed of. With grace, your 2027 self.')),
+block('p','home:photo','Me, becoming'),
+h('h2',null,(hr<12?'Good morning':hr<17?'Good afternoon':'Good evening')+', beautiful.'),h('p',null,n.toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'long',year:'numeric'})),
+card('Countdowns',until(2,8)+' days to our anniversary, March 8',until(11,13)+' days to my birthday, December 13'),
+block('t','home:intention','My yearly intention'),block('t',day+':intention','Today’s intention'),block('l',day+':priorities','Today’s priorities'),
+card('Faith reminder','God is already in this day.',link('faith','Open Rooted in Him')),
+block('t',day+':health','Health and self-care check-in'),block('t',day+':mood','How is my heart today?'),
+card('Coming up',...(tasks.length?tasks.sort().slice(0,5).map(v=>v[0]+': '+v[1]):['Add a dated item to any checklist.'])),
+card('Money snapshot','Left after expenses: GH₵'+sum('money:Income and expenses'),link('money','Open finances')),
+card('Study overview',...goals('study:Academic goals'),link('study','Open The Study Edit')),
+card('Business overview','Left after expenses: GH₵'+sum('business:Sales, income and expenses'),link('business','Open The Bloom Board')),
+card('A little joy',joys[n.getDate()%joys.length]),
+block('t',day+':evening','Gentle end-of-day reflection'),
+card('My spaces',link('menu','See all my spaces'))]}
+function backup(){const f=h('input',{type:'file',accept:'.json,application/json',className:'file',onchange:e=>{const file=e.target.files[0];if(!file)return;const r=new FileReader;r.onload=()=>{try{const d=JSON.parse(r.result);if(d.app!=='gb2027')throw 0;if(confirm('Replace everything here with this backup?')){S=d.data;change();warn('Backup restored.')}}catch(x){warn('That is not a Gracefully Becoming backup.')}};r.readAsText(file)}});
+return [h('h1',null,'Backup'),h('p',null,'Save a copy every week, somewhere private such as Files or iCloud Drive. It is not password-protected.'),btn('Save a backup',()=>{const file=new File([JSON.stringify({app:'gb2027',data:S})],'becoming-backup-'+today()+'.json',{type:'application/json'});if(navigator.canShare&&navigator.canShare({files:[file]}))navigator.share({files:[file]}).catch(()=>{});else{const a=h('a',{href:URL.createObjectURL(file),download:file.name});document.body.append(a);a.click();a.remove()}}),' ',h('label',{className:'btn'},'Restore a backup',f)]}
+function render(){const r=location.hash.slice(1)||'home';let k;
+if(r==='menu')k=[h('h1',null,'Menu'),h('div',{className:'menu'},...Object.keys(P).map(x=>h('a',{href:'#'+x},P[x][0])),h('a',{href:'#month-0'},'My Monthly Reset'))];
+else if(r==='backup')k=backup();else if(/^month-([0-9]|1[01])$/.test(r))k=month(+r.slice(6));
+else if(P[r])k=[h('h1',null,P[r][0]),h('p',{className:'hand'},P[r][1]),...(r==='heavy'?[h('section',null,h('p',null,'“Come unto me, all ye that labour and are heavy laden, and I will give you rest.” Matthew 11:28, KJV'))]:[]),...blocks(P[r][2],r)];
+else k=home();
+app.replaceChildren(...k);document.body.style.background={heavy:'#f1edf6',us:'#f8ecee',beyond:'#eef1e9',money:'#f7f0e6'}[r]||''}
+onhashchange=()=>{render();scrollTo(0,0)};
+const open=indexedDB.open('gb2027',1);open.onupgradeneeded=()=>open.result.createObjectStore('s');
+open.onsuccess=()=>{db=open.result;const q=store().get('all');q.onsuccess=()=>{S=q.result||{};render()};if(navigator.storage&&navigator.storage.persist)navigator.storage.persist()};
+open.onerror=()=>{render();warn('Storage is unavailable, so nothing will be saved.')};
+</script></body></html>
